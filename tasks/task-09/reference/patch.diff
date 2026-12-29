@@ -1,0 +1,120 @@
+diff --git a/toolkit/slugify.py b/toolkit/slugify.py
+--- a/toolkit/slugify.py
++++ b/toolkit/slugify.py
+@@ -1,8 +1,77 @@
+ import re
+ 
++INITIAL_MAP = {
++    "є": "ye",
++    "ї": "yi",
++    "й": "y",
++    "ю": "yu",
++    "я": "ya",
++}
++
++CHAR_MAP = {
++    "а": "a",
++    "б": "b",
++    "в": "v",
++    "г": "h",
++    "ґ": "g",
++    "д": "d",
++    "е": "e",
++    "є": "ie",
++    "ж": "zh",
++    "з": "z",
++    "и": "y",
++    "і": "i",
++    "ї": "i",
++    "й": "i",
++    "к": "k",
++    "л": "l",
++    "м": "m",
++    "н": "n",
++    "о": "o",
++    "п": "p",
++    "р": "r",
++    "с": "s",
++    "т": "t",
++    "у": "u",
++    "ф": "f",
++    "х": "kh",
++    "ц": "ts",
++    "ч": "ch",
++    "ш": "sh",
++    "щ": "shch",
++    "ю": "iu",
++    "я": "ia",
++}
++
++IGNORED = {"ь", "'", "\u2019", "\u02bc"}
++
+ 
+ def slugify(text: str) -> str:
+     lowered = text.lower()
+-    cleaned = re.sub(r"[^a-z0-9\s-]", "", lowered)
+-    collapsed = re.sub(r"[\s-]+", "-", cleaned)
+-    return collapsed.strip("-")
++    result: list[str] = []
++    at_start = True
++    i = 0
++    while i < len(lowered):
++        ch = lowered[i]
++        if ch in IGNORED:
++            i += 1
++            continue
++        if ch == "з" and i + 1 < len(lowered) and lowered[i + 1] == "г":
++            result.append("zgh")
++            at_start = False
++            i += 2
++            continue
++        if at_start and ch in INITIAL_MAP:
++            result.append(INITIAL_MAP[ch])
++            at_start = False
++        elif ch in CHAR_MAP:
++            result.append(CHAR_MAP[ch])
++            at_start = False
++        elif "a" <= ch <= "z" or "0" <= ch <= "9":
++            result.append(ch)
++            at_start = False
++        else:
++            result.append("-")
++            at_start = True
++        i += 1
++    return re.sub(r"-+", "-", "".join(result)).strip("-")
+diff --git a/toolkit/money.py b/toolkit/money.py
+--- a/toolkit/money.py
++++ b/toolkit/money.py
+@@ -1,6 +1,9 @@
+-from decimal import Decimal
++from decimal import ROUND_HALF_UP, Decimal
+ 
+ 
+ def format_money(amount: Decimal | int | str | float, currency: str = "UAH") -> str:
+-    value = float(amount)
+-    return f"{value:.2f} {currency}"
++    decimal_amount = amount if isinstance(amount, Decimal) else Decimal(str(amount))
++    rounded = decimal_amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
++    if rounded == 0:
++        rounded = Decimal("0.00")
++    return f"{rounded:.2f} {currency}"
+diff --git a/toolkit/daterange.py b/toolkit/daterange.py
+--- a/toolkit/daterange.py
++++ b/toolkit/daterange.py
+@@ -4,4 +4,4 @@ from datetime import date
+ def overlaps(start_a: date, end_a: date, start_b: date, end_b: date) -> bool:
+     if start_a > end_a or start_b > end_b:
+         raise ValueError("Start date must not be after end date")
+-    return start_a < end_b and start_b < end_a
++    return start_a <= end_b and start_b <= end_a
+diff --git a/toolkit/validators.py b/toolkit/validators.py
+--- a/toolkit/validators.py
++++ b/toolkit/validators.py
+@@ -4,6 +4,6 @@ EMAIL_PATTERN = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+ 
+ 
+ def is_valid_email(email: str) -> bool:
+-    if not isinstance(email, str):
++    if not isinstance(email, str) or ".." in email:
+         return False
+     return bool(EMAIL_PATTERN.fullmatch(email))
