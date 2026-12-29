@@ -1,7 +1,10 @@
 .env
 __pycache__/
+.pytest_cache/
+.ruff_cache/
 .venv/
 *.egg-info/
 results/raw/*
 !results/raw/.gitkeep
 *.log
+.DS_Store
