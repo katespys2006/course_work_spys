@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+
+WORKDIR /task
+
+RUN python -m pip install --no-cache-dir pytest==9.2.0
+
+ARG TASK_ID
+
+COPY tasks/${TASK_ID}/repo/ /task/
+
+CMD ["python", "-m", "pytest"]
