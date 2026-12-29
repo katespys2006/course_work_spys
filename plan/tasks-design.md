@@ -16,7 +16,7 @@
 
 | id | назва | розмітка | кількість багів | конфліктні правки | Definition of Done | репозиторій |
 |---|---|---|---|---|---|---|
-| task-01 |  | sequential |  |  |  |  |
+| task-01 | sales_report (звіт із продажів, 4 каскадні баги) | sequential | 4 | ні | Проходять усі видимі й приховані тести в `dod/`, раніше успішні тести не ламаються | `tasks/task-01/repo/` |
 | task-02 |  | sequential |  |  |  |  |
 | task-03 |  | sequential |  |  |  |  |
 | task-04 |  | sequential |  |  |  |  |
@@ -24,7 +24,7 @@
 | task-06 |  | sequential |  |  |  |  |
 | task-07 |  | sequential |  |  |  |  |
 | task-08 |  | sequential |  |  |  |  |
-| task-09 |  | parallelizable |  |  |  |  |
+| task-09 | toolkit (4 незалежні модулі утиліт) | parallelizable | 4 | ні | Проходять усі видимі й приховані тести в `dod/`, раніше успішні тести не ламаються | `tasks/task-09/repo/` |
 | task-10 |  | parallelizable |  |  |  |  |
 | task-11 |  | parallelizable |  |  |  |  |
 | task-12 |  | parallelizable |  |  |  |  |

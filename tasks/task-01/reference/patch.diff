@@ -1,0 +1,51 @@
+diff --git a/sales_report/parser.py b/sales_report/parser.py
+--- a/sales_report/parser.py
++++ b/sales_report/parser.py
+@@ -1,5 +1,8 @@
++import csv
++
++
+ def parse_row(line: str) -> list[str]:
+     stripped = line.rstrip("\r\n")
+     if not stripped:
+         return []
+-    return [field.strip() for field in stripped.split(",")]
++    return [field.strip() for field in next(csv.reader([stripped]))]
+diff --git a/sales_report/cleaner.py b/sales_report/cleaner.py
+--- a/sales_report/cleaner.py
++++ b/sales_report/cleaner.py
+@@ -2,7 +2,7 @@ from decimal import Decimal
+ 
+ 
+ def clean_amount(raw: str) -> Decimal:
+-    normalized = raw.strip().replace(" ", "").replace("\u00a0", "").replace(",", "")
++    normalized = raw.strip().replace(" ", "").replace("\u00a0", "").replace(",", ".")
+     if not normalized:
+         raise ValueError("Amount string is empty")
+     return Decimal(normalized)
+diff --git a/sales_report/aggregator.py b/sales_report/aggregator.py
+--- a/sales_report/aggregator.py
++++ b/sales_report/aggregator.py
+@@ -5,6 +5,6 @@ from decimal import Decimal
+ def group_by_month(records: Iterable[tuple[str, Decimal]]) -> dict[str, Decimal]:
+     totals: dict[str, Decimal] = {}
+     for date_str, amount in records:
+-        key = date_str.split("-")[1]
++        key = date_str[:7]
+         totals[key] = totals.get(key, Decimal("0")) + amount
+     return totals
+diff --git a/sales_report/formatter.py b/sales_report/formatter.py
+--- a/sales_report/formatter.py
++++ b/sales_report/formatter.py
+@@ -1,9 +1,9 @@
+-from decimal import ROUND_HALF_EVEN, Decimal
++from decimal import ROUND_HALF_UP, Decimal
+ 
+ 
+ def format_report(totals: dict[str, Decimal]) -> str:
+     lines: list[str] = []
+     for month in sorted(totals):
+-        rounded = totals[month].quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
++        rounded = totals[month].quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+         lines.append(f"{month}: {rounded}")
+     return "\n".join(lines)
